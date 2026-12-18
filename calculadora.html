@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>El Chinito 2 | Sistema de pedidos</title>
+
+    <link rel="stylesheet" href="stilos.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <img src="pescado.png" alt="Logo El Chinito 2"
+             onerror="this.style.display='none'">
+
+        <h1>EL CHINITO 2</h1>
+        <p>Sistema de pedidos y caja</p>
+        <span class="estado">● Sistema activo</span>
+    </header>
+
+    <main class="contenedor">
+
+        <section class="catalogo">
+
+            <h2>Seleccionar productos</h2>
+
+            <input type="search"
+                   id="buscador"
+                   placeholder="🔍 Buscar un plato o bebida...">
+
+            <div class="categorias">
+
+                <button class="activo"
+                        data-categoria="todos">
+                    Todos
+                </button>
+
+                <button data-categoria="platos">
+                    🍽️ Platos
+                </button>
+
+                <button data-categoria="bebidas">
+                    🥤 Bebidas
+                </button>
+
+            </div>
+
+            <div id="productos"
+                 class="productos">
+            </div>
+
+        </section>
+
+        <aside class="pedido">
+
+            <h2>🛒 Pedido actual</h2>
+
+            <p id="contador">0 productos seleccionados</p>
+
+            <div id="lista-pedido"></div>
+
+            <div class="campo">
+
+                <label for="envases">
+                    Envases para llevar ($0.25 c/u)
+                </label>
+
+                <input type="number"
+                       id="envases"
+                       min="0"
+                       step="1"
+                       value="0">
+
+            </div>
+
+            <div class="total">
+
+                <span>TOTAL A PAGAR</span>
+
+                <h2 id="total">$0.00</h2>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="efectivo">
+                    Efectivo recibido
+                </label>
+
+                <input type="number"
+                       id="efectivo"
+                       min="0"
+                       step="0.01"
+                       placeholder="$0.00">
+
+            </div>
+
+            <div class="cambio">
+
+                <span id="texto-cambio">Cambio</span>
+
+                <strong id="cambio">$0.00</strong>
+
+            </div>
+
+            <button class="btn whatsapp"
+                    id="enviar">
+                📲 Enviar por WhatsApp
+            </button>
+
+            <button class="btn imprimir"
+                    id="imprimir">
+                🖨️ Imprimir pedido
+            </button>
+
+            <button class="btn limpiar"
+                    id="limpiar">
+                🗑️ Nuevo pedido
+            </button>
+
+        </aside>
+
+    </main>
+
+    <footer>
+        El Chinito 2 | Desde 2001
+        <br>
+        ¡Sabor que enamora!
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
