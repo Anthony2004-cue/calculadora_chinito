@@ -14,7 +14,7 @@ const productos = [
     { id: 11, nombre: "½ Encebollado", precio: 325, categoria: "platos" },
     { id: 12, nombre: "Bandera", precio: 500, categoria: "platos" },
     { id: 13, nombre: "½ Bandera", precio: 425, categoria: "platos" },
-    { id: 14, nombre: "Ceviche de Camarón", precio: 725, categoria: "platos" },
+    { id: 14, nombre: "Ceviche de Camarón", precio: 675, categoria: "platos" },
     { id: 15, nombre: "½ Ceviche de Camarón", precio: 525, categoria: "platos" },
 
     // BEBIDAS
