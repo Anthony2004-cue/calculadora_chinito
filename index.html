@@ -57,6 +57,13 @@
                  class="productos">
             </div>
 
+            <!-- APARTADO DE PORCIONES -->
+            <h2 style="margin-top: 30px;">Porciones</h2>
+
+            <div id="porciones"
+                 class="productos">
+            </div>
+
         </section>
 
         <aside class="pedido">
@@ -75,6 +82,20 @@
 
                 <input type="number"
                        id="envases"
+                       min="0"
+                       step="1"
+                       value="0">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="envases-pequenos">
+                    Envases para llevar ($0.10 c/u)
+                </label>
+
+                <input type="number"
+                       id="envases-pequenos"
                        min="0"
                        step="1"
                        value="0">
