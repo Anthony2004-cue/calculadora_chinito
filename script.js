@@ -1,4 +1,3 @@
-
 // PRODUCTOS DEL CHINITO 2
 
 const productos = [
@@ -23,8 +22,14 @@ const productos = [
     { id: 16, nombre: "Horchata / Fresco", precio: 50, categoria: "bebidas" },
     { id: 17, nombre: "Jarra Horchata / Fresco", precio: 300, categoria: "bebidas" },
     { id: 18, nombre: "Cola de Litro", precio: 200, categoria: "bebidas" },
-    { id: 19, nombre: "Cola Personal", precio: 75, categoria: "bebidas" },
-    { id: 20, nombre: "Café", precio: 50, categoria: "bebidas" }
+    { id: 19, nombre: "Cola 500ml", precio: 100, categoria: "bebidas" },
+    { id: 20, nombre: "Cola Personal", precio: 75, categoria: "bebidas" },
+    { id: 21, nombre: "Café", precio: 50, categoria: "bebidas" },
+
+    // PORCIONES
+
+    { id: 22, nombre: "Porción de arroz", precio: 125, categoria: "porciones" },
+    { id: 23, nombre: "Porción de chifle", precio: 50, categoria: "porciones" }
 ];
 
 let pedido = {};
@@ -34,9 +39,11 @@ let totalActual = 0;
 // ELEMENTOS DEL HTML
 
 const contenedor = document.getElementById("productos");
+const contenedorPorciones = document.getElementById("porciones");
 const listaPedido = document.getElementById("lista-pedido");
 const buscador = document.getElementById("buscador");
 const envases = document.getElementById("envases");
+const envasesPequenos = document.getElementById("envases-pequenos");
 const efectivo = document.getElementById("efectivo");
 
 // FORMATO MONETARIO
@@ -53,13 +60,65 @@ function normalizar(texto) {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
-// MOSTRAR PRODUCTOS
+// CREAR TARJETA DE PRODUCTO
+
+function crearTarjeta(producto) {
+
+    const cantidad = pedido[producto.id] || 0;
+
+    const tarjeta = document.createElement("article");
+
+    tarjeta.className =
+        "tarjeta" + (cantidad > 0 ? " seleccionado" : "");
+
+    tarjeta.id = "producto-" + producto.id;
+
+    tarjeta.innerHTML = `
+        <h3>${producto.nombre}</h3>
+
+        <span class="precio">
+            ${dinero(producto.precio)}
+        </span>
+
+        <div class="controles">
+
+            <button class="restar"
+                    aria-label="Restar ${producto.nombre}"
+                    onclick="cambiarCantidad(${producto.id}, -1)"
+                    ${cantidad === 0 ? "disabled" : ""}>
+                −
+            </button>
+
+            <span class="cantidad">
+                ${cantidad}
+            </span>
+
+            <button class="sumar"
+                    aria-label="Sumar ${producto.nombre}"
+                    onclick="cambiarCantidad(${producto.id}, 1)">
+                +
+            </button>
+
+        </div>
+
+        <p class="subtotal">
+            Subtotal: ${dinero(producto.precio * cantidad)}
+        </p>
+    `;
+
+    return tarjeta;
+
+}
+
+// MOSTRAR PRODUCTOS Y PORCIONES
 
 function mostrarProductos() {
 
     const texto = normalizar(buscador.value);
 
     const filtrados = productos.filter(producto => {
+
+        if (producto.categoria === "porciones") return false;
 
         const coincideCategoria =
             categoriaActual === "todos" ||
@@ -75,56 +134,25 @@ function mostrarProductos() {
     contenedor.innerHTML = "";
 
     filtrados.forEach(producto => {
-
-        const cantidad = pedido[producto.id] || 0;
-
-        const tarjeta = document.createElement("article");
-
-        tarjeta.className =
-            "tarjeta" + (cantidad > 0 ? " seleccionado" : "");
-
-        tarjeta.id = "producto-" + producto.id;
-
-        tarjeta.innerHTML = `
-            <h3>${producto.nombre}</h3>
-
-            <span class="precio">
-                ${dinero(producto.precio)}
-            </span>
-
-            <div class="controles">
-
-                <button class="restar"
-                        aria-label="Restar ${producto.nombre}"
-                        onclick="cambiarCantidad(${producto.id}, -1)"
-                        ${cantidad === 0 ? "disabled" : ""}>
-                    −
-                </button>
-
-                <span class="cantidad">
-                    ${cantidad}
-                </span>
-
-                <button class="sumar"
-                        aria-label="Sumar ${producto.nombre}"
-                        onclick="cambiarCantidad(${producto.id}, 1)">
-                    +
-                </button>
-
-            </div>
-
-            <p class="subtotal">
-                Subtotal: ${dinero(producto.precio * cantidad)}
-            </p>
-        `;
-
-        contenedor.appendChild(tarjeta);
-
+        contenedor.appendChild(crearTarjeta(producto));
     });
 
     if (filtrados.length === 0) {
         contenedor.innerHTML =
             '<p class="vacio">No se encontraron productos.</p>';
+    }
+
+    // Mostrar las porciones en su apartado fijo
+    if (contenedorPorciones) {
+
+        contenedorPorciones.innerHTML = "";
+
+        const porciones = productos.filter(p => p.categoria === "porciones");
+
+        porciones.forEach(porcion => {
+            contenedorPorciones.appendChild(crearTarjeta(porcion));
+        });
+
     }
 
 }
@@ -171,11 +199,11 @@ function cambiarCantidad(id, cambio) {
 
 // OBTENER CANTIDAD DE ENVASES
 
-function cantidadEnvases() {
+function obtenerCantidadInput(input) {
 
     return Math.max(
         0,
-        Math.floor(Number(envases.value) || 0)
+        Math.floor(Number(input.value) || 0)
     );
 
 }
@@ -218,10 +246,13 @@ function actualizarPedido() {
 
     });
 
-    const numeroEnvases = cantidadEnvases();
+    const numeroEnvases = obtenerCantidadInput(envases);
     const costoEnvases = numeroEnvases * 25;
 
-    total += costoEnvases;
+    const numeroEnvasesPequenos = obtenerCantidadInput(envasesPequenos);
+    const costoEnvasesPequenos = numeroEnvasesPequenos * 10;
+
+    total += costoEnvases + costoEnvasesPequenos;
 
     if (numeroEnvases > 0) {
 
@@ -229,7 +260,7 @@ function actualizarPedido() {
             <div class="fila-pedido">
 
                 <span>
-                    ${numeroEnvases} × Envase para llevar
+                    ${numeroEnvases} × Envase para llevar ($0.25)
                 </span>
 
                 <strong>
@@ -241,7 +272,25 @@ function actualizarPedido() {
 
     }
 
-    if (cantidadTotal === 0 && numeroEnvases === 0) {
+    if (numeroEnvasesPequenos > 0) {
+
+        listaPedido.innerHTML += `
+            <div class="fila-pedido">
+
+                <span>
+                    ${numeroEnvasesPequenos} × Envase para llevar ($0.10)
+                </span>
+
+                <strong>
+                    ${dinero(costoEnvasesPequenos)}
+                </strong>
+
+            </div>
+        `;
+
+    }
+
+    if (cantidadTotal === 0 && numeroEnvases === 0 && numeroEnvasesPequenos === 0) {
 
         listaPedido.innerHTML = `
             <p class="vacio">
@@ -327,13 +376,15 @@ document.querySelectorAll(".categorias button")
 buscador.addEventListener("input", mostrarProductos);
 
 envases.addEventListener("input", actualizarPedido);
-
 envases.addEventListener("change", () => {
-
-    envases.value = cantidadEnvases();
-
+    envases.value = obtenerCantidadInput(envases);
     actualizarPedido();
+});
 
+envasesPequenos.addEventListener("input", actualizarPedido);
+envasesPequenos.addEventListener("change", () => {
+    envasesPequenos.value = obtenerCantidadInput(envasesPequenos);
+    actualizarPedido();
 });
 
 efectivo.addEventListener("input", calcularCambio);
@@ -356,6 +407,7 @@ document.getElementById("limpiar")
         pedido = {};
 
         envases.value = 0;
+        envasesPequenos.value = 0;
         efectivo.value = "";
 
         mostrarProductos();
@@ -412,14 +464,15 @@ document.getElementById("enviar")
 
         });
 
-        if (cantidadEnvases() > 0) {
+        const cantEnv25 = obtenerCantidadInput(envases);
+        const cantEnv10 = obtenerCantidadInput(envasesPequenos);
 
-            mensaje +=
-                `\nEnvases: ${cantidadEnvases()}\n`;
+        if (cantEnv25 > 0) {
+            mensaje += `\nEnvases ($0.25): ${cantEnv25} - ${dinero(cantEnv25 * 25)}\n`;
+        }
 
-            mensaje +=
-                `Adicional: ${dinero(cantidadEnvases() * 25)}\n`;
-
+        if (cantEnv10 > 0) {
+            mensaje += `${cantEnv25 > 0 ? "" : "\n"}Envases ($0.10): ${cantEnv10} - ${dinero(cantEnv10 * 10)}\n`;
         }
 
         mensaje +=
